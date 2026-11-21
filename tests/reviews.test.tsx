@@ -60,19 +60,21 @@ describe("customer review carousel", () => {
     expect(section.querySelector('[itemtype*="Review"]')).toBeNull();
   });
 
-  it("lets readers expand and collapse the long review without changing its text", () => {
+  it("links full reviews to the same Google page without expanding the card", () => {
     render(<Reviews />);
-    const expand = screen.getByRole("button", { name: "Read full review by Deepak Shintre" });
-    expect(expand.getAttribute("aria-expanded")).toBe("false");
-    const preview = document.getElementById(expand.getAttribute("aria-controls")!)!.textContent!;
+    const link = screen.getByRole("link", { name: "Read full review by Deepak Shintre on Google (opens in a new tab)" });
+    const more = screen.getByRole("link", { name: /Read more reviews/ });
+    expect(link.getAttribute("href")).toBe(more.getAttribute("href"));
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    const preview = document.getElementById("review-text-0")!.textContent!;
     expect(Array.from(preview).length).toBeLessThanOrEqual(191);
     expect(preview.endsWith("...")).toBe(true);
-    fireEvent.click(expand);
-    const collapse = screen.getByRole("button", { name: "Collapse review by Deepak Shintre" });
-    expect(collapse.getAttribute("aria-expanded")).toBe("true");
-    expect(document.getElementById(collapse.getAttribute("aria-controls")!)?.textContent).toContain(REVIEWS[0].text);
-    fireEvent.click(collapse);
-    expect(screen.getByRole("button", { name: "Read full review by Deepak Shintre" }).getAttribute("aria-expanded")).toBe("false");
+    link.addEventListener("click", event => event.preventDefault(), { once: true });
+    fireEvent.click(link);
+    expect(document.getElementById("review-text-0")!.textContent).toBe(preview);
+    expect(screen.queryByRole("button", { name: /review by Deepak/ })).toBeNull();
+    expect(screen.queryByText("Show less")).toBeNull();
   });
 
   it("moves one card with buttons or keyboard and disables the controls at each edge", () => {

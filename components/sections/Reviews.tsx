@@ -9,7 +9,6 @@ import styles from "./Reviews.module.css";
 
 export default function Reviews() {
   const trackRef = useRef<HTMLDivElement>(null);
-  const [expandedName, setExpandedName] = useState<string | null>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
 
   useEffect(() => {
@@ -97,11 +96,11 @@ export default function Reviews() {
                 <span className="text-xs text-copy-muted" aria-label={`${review.rating} out of 5 stars`}>{review.rating}/5</span>
               </div>
               <blockquote className="mt-4 flex-1">
-                <p id={`review-text-${index}`} className="whitespace-pre-line text-base leading-relaxed text-copy-secondary">{expandedName === review.name ? review.text : reviewPreview(review.text)}</p>
+                <p id={`review-text-${index}`} className="whitespace-pre-line text-base leading-relaxed text-copy-secondary">{reviewPreview(review.text)}</p>
                 {Array.from(review.text.replace(/\s+/g, " ").trim()).length > 191 && (
-                  <button type="button" aria-expanded={expandedName === review.name} aria-controls={`review-text-${index}`} aria-label={`${expandedName === review.name ? "Collapse" : "Read full"} review by ${review.name}`} onClick={() => setExpandedName(expandedName === review.name ? null : review.name)} className="mt-3 min-h-11 text-sm font-medium text-gold-400 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400">
-                    {expandedName === review.name ? "Show less" : "Read full review"}
-                  </button>
+                  <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" aria-label={`Read full review by ${review.name} on Google (opens in a new tab)`} className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-gold-400 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400">
+                    Read full review
+                  </a>
                 )}
               </blockquote>
 

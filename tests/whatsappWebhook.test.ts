@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, POST } from "@/app/webhook/route";
 import { COURSE_STAGES } from "@/data/courses";
+import { PRACTITIONER_PAGE } from "@/data/coursePages";
 import { SERVICES } from "@/data/services";
 
 const appSecret = "test-only-app-secret";
@@ -123,9 +124,39 @@ describe("WhatsApp webhook messages (all outbound requests mocked)", () => {
     const reply = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]!.body)).interactive;
     expect(reply.body.text).toContain(course.description);
     expect(reply.body.text).toContain(`https://mechwealth.com/courses/${course.slug}`);
-    expect(reply.action.buttons.map((b: { reply: { id: string } }) => b.reply.id)).toEqual(["yes_btn", "no_btn"]);
+    const [yes, no] = reply.action.buttons;
+    expect(yes.reply.title).toBe("✅ Yes");
+    expect(no.reply.id).toBe("no_btn");
+    const tap = payload();
+    Object.assign(tap.entry[0].changes[0].value.messages[0], {
+      type: "interactive", interactive: { type: "button_reply", button_reply: yes.reply },
+    });
+    vi.mocked(fetch).mockClear();
+    expect((await POST(post(tap))).status).toBe(200);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const response = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]!.body)).interactive;
+    expect(response.body.text).toContain(course.title);
+    expect(response.body.text).toContain("https://mechwealth.com/contact");
+    expect(response.body.text.length).toBeLessThanOrEqual(1024);
+    expect(response.action.buttons[0].reply.id).toBe("trading");
+    if (course.slug === "practitioner") {
+      for (const lesson of PRACTITIONER_PAGE.lessons) expect(response.body.text).toContain(lesson.title);
+    }
+    if (course.slug === "one-to-one") expect(response.body.text).not.toMatch(/full syllabus/i);
   });
-  it.each(["demo", "yes", "yes_btn"])("directs %s to enquiry without claiming a booking", async (choice) => {
+  it.each(["yes_btn", "yes", "✅ Yes"])("lets an older %s selection reopen the course list", async (choice) => {
+    const event = payload(choice);
+    if (choice === "yes_btn") {
+      Object.assign(event.entry[0].changes[0].value.messages[0], {
+        type: "interactive", interactive: { type: "button_reply", button_reply: { id: choice, title: "✅ Yes" } },
+      });
+    }
+    await POST(post(event));
+    const reply = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]!.body)).interactive;
+    expect(reply.action.buttons[0].reply.id).toBe("trading");
+    expect(reply.body.text).toContain("https://mechwealth.com/contact");
+  });
+  it.each(["demo", "service_enquiry"])("directs %s to enquiry without claiming a booking", async (choice) => {
     expect((await POST(post(payload(choice)))).status).toBe(200);
     const reply = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]!.body)).text.body;
     expect(reply).toContain("https://mechwealth.com/contact");
@@ -152,6 +183,19 @@ describe("WhatsApp webhook messages (all outbound requests mocked)", () => {
     const image = payload();
     image.entry[0].changes[0].value.messages[0].type = "image";
     expect((await POST(post(image))).status).toBe(200);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("logs only a numeric error code for a failed delivery receipt and sends no reply", async () => {
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const event = payload();
+    Object.assign(event.entry[0].changes[0].value, {
+      messages: undefined, statuses: [
+        { status: "delivered" },
+        { status: "failed", recipient_id: sender, errors: [{ code: 131026, message: "private" }] },
+      ],
+    });
+    expect((await POST(post(event))).status).toBe(200);
+    expect(warning.mock.calls).toEqual([["WhatsApp delivery failed", 131026]]);
     expect(fetch).not.toHaveBeenCalled();
   });
   it("returns an error on rejected or interrupted delivery without exposing private details", async () => {

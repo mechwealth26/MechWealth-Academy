@@ -24,7 +24,8 @@ Missing configuration returns HTTP 503 and sends nothing. GET with the correct c
 
 ## Behaviour and limitations
 
-- Signed text and interactive button/list replies for the configured number are processed in batches. Delivery receipts and unsupported event types are ignored. See [Meta's messages reference](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages).
+- Signed text and interactive button/list replies for the configured number are processed in batches. Failed delivery receipts produce a warning with the numeric error code when supplied. Receipts never trigger a reply. See [Meta's messages reference](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages).
+- Course Yes buttons identify their course by slug and return the published lesson titles with a link to request details. Earlier Yes buttons shared an ID across courses and services, so they offer a course picker and the enquiry link.
 - Unrecognised text opens the English, Hindi and Kannada language chooser. The main menu offers courses, services and enquiries. Course and service details use the website's English catalog. The enquiry action links to the contact page. The bot does not book appointments.
 - Events with no numeric `from` value are ignored. Newer WhatsApp username/business-scoped identifiers are not implemented. [Meta documents that phone-number-only integrations cannot process users whose phone numbers are unavailable](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages).
 - Outbound requests time out after 10 seconds. Rejection or network failure returns 502. Warnings contain a failure label and, when available, the HTTP status. Message contents, phone numbers, tokens and provider responses are excluded from these logs.

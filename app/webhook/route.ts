@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { COURSE_STAGES } from "@/data/courses";
+import { METHOD_PAGE, ONE_TO_ONE_PAGE, PRACTITIONER_PAGE } from "@/data/coursePages";
+import { FOUNDATION_LESSONS } from "@/data/foundationCourse";
 import { SERVICES } from "@/data/services";
 
 export const runtime = "nodejs";
@@ -9,6 +11,13 @@ type Reply = Record<string, unknown>;
 const courseIds = ["trading_foundational", "trading_practitioner", "trading_advanced", "trading_onetoone"];
 const serviceIds = ["inv_demat", "inv_mutual", "inv_insurance", "inv_physical", "inv_iepf"];
 const enquiryUrl = "https://mechwealth.com/contact";
+const lessonsBySlug = new Map<string, { title: string }[]>([
+  ["foundation", FOUNDATION_LESSONS],
+  [PRACTITIONER_PAGE.slug, PRACTITIONER_PAGE.lessons],
+  [METHOD_PAGE.slug, METHOD_PAGE.lessons],
+  [ONE_TO_ONE_PAGE.slug, ONE_TO_ONE_PAGE.lessons],
+]);
+const courseMenu = [{ id: "trading", title: "View courses" }];
 const userLanguages = new Map<string, { lang: Lang; expires: number }>();
 const RETENTION_MS = 30 * 60 * 1000;
 const MAX_ENTRIES = 1000;
@@ -50,13 +59,27 @@ function replyFor(selection: string, from: string): Reply {
     COURSE_STAGES.map((course, i) => ({ id: courseIds[i], title: course.title })));
   if (selection === "investment") return list("Which service are you interested in?\nTap to select:", "View Services", "Services",
     SERVICES.map((service, i) => ({ id: serviceIds[i], title: service.title })));
+  // The button carries the course even if another server handles the tap.
+  if (selection.startsWith("syllabus:")) {
+    const slug = selection.slice("syllabus:".length);
+    const selected = COURSE_STAGES.find((item) => item.slug === slug);
+    const lessons = lessonsBySlug.get(slug);
+    if (selected && lessons) {
+      const topics = lessons.map((lesson, index) => `${index + 1}. ${lesson.title}`).join("\n");
+      const action = slug === "one-to-one" ? "Request mentorship details" : "Request the full syllabus";
+      return buttons(`*${selected.title} · Course outline*\n\n${topics}\n\n${action}: ${enquiryUrl}\nChoose ${selected.title} on the form.`, courseMenu);
+    }
+  }
   const course = COURSE_STAGES[courseIds.indexOf(selection)];
-  if (course) return buttons(`You selected: ${course.title} ✅\n${course.description}\n\nCourse details: https://mechwealth.com/courses/${course.slug}\nWant the full syllabus?`, [
-    { id: "yes_btn", title: "✅ Yes" }, { id: "no_btn", title: "❌ No" },
-  ]);
+  if (course) {
+    const question = course.slug === "one-to-one" ? "Want to see the mentorship topics?" : "Want the full syllabus?";
+    return buttons(`You selected: ${course.title} ✅\n${course.description}\n\nCourse details: https://mechwealth.com/courses/${course.slug}\n${question}`, [
+      { id: `syllabus:${course.slug}`, title: "✅ Yes" }, { id: "no_btn", title: "❌ No" },
+    ]);
+  }
   const service = SERVICES[serviceIds.indexOf(selection)];
   if (service) return buttons(`You selected: ${service.title} ✅\n${service.summary}\n\nService details: https://mechwealth.com/services/${service.slug}\nWould you like to enquire?`, [
-    { id: "yes_btn", title: "✅ Yes" }, { id: "no_btn", title: "❌ No" },
+    { id: "service_enquiry", title: "✅ Yes" }, { id: "no_btn", title: "❌ No" },
   ]);
   const lang = userLanguages.get(from)?.lang ?? "en";
   if (selection === "no_btn") return text({
@@ -64,7 +87,13 @@ function replyFor(selection: string, from: string): Reply {
     hi: "कोई बात नहीं! 🙏\nजब भी तैयार हों, फिर से Hi भेजें।\nhttps://mechwealth.com",
     kn: "ಪರವಾಗಿಲ್ಲ! 🙏\nನೀವು ಸಿದ್ಧರಾದಾಗ ಮತ್ತೆ Hi ಕಳುಹಿಸಿ.\nhttps://mechwealth.com",
   }[lang]);
-  if (["demo", "yes", "yes_btn"].includes(selection)) return text({
+  // Previously sent course and service buttons shared a single ID.
+  if (["yes_btn", "yes", "✅ yes"].includes(selection)) return buttons({
+    en: `Tap View courses and choose your course to see its outline.\nFor syllabus requests or service enquiries: ${enquiryUrl}`,
+    hi: `पाठ्यक्रम देखने के लिए View courses पर टैप करके अपना कोर्स चुनें।\nपूरे पाठ्यक्रम या सेवाओं की जानकारी के लिए: ${enquiryUrl}`,
+    kn: `ವಿಷಯಗಳನ್ನು ನೋಡಲು View courses ಒತ್ತಿ ನಿಮ್ಮ ಕೋರ್ಸ್ ಆಯ್ಕೆಮಾಡಿ.\nಪೂರ್ಣ ಪಠ್ಯಕ್ರಮ ಅಥವಾ ಸೇವೆಗಳ ಮಾಹಿತಿಗಾಗಿ: ${enquiryUrl}`,
+  }[lang], courseMenu);
+  if (["demo", "service_enquiry"].includes(selection)) return text({
     en: `For course and service enquiries, please use ${enquiryUrl}\nReply HI to see the menu again.`,
     hi: `कोर्स और सेवाओं के बारे में पूछताछ के लिए ${enquiryUrl} पर जाएं।\nमेनू फिर से देखने के लिए HI भेजें।`,
     kn: `ಕೋರ್ಸ್ ಮತ್ತು ಸೇವೆಗಳ ವಿಚಾರಣೆಗಾಗಿ ${enquiryUrl} ಬಳಸಿ.\nಮೆನು ಮತ್ತೆ ನೋಡಲು HI ಕಳುಹಿಸಿ.`,
@@ -127,7 +156,16 @@ export async function POST(req: Request) {
       const event = record(change);
       const value = record(event.value);
       if (event.field !== "messages" || value.messaging_product !== "whatsapp" ||
-          record(value.metadata).phone_number_id !== phoneNumberId || !Array.isArray(value.messages)) continue;
+          record(value.metadata).phone_number_id !== phoneNumberId) continue;
+      if (Array.isArray(value.statuses)) {
+        for (const receipt of value.statuses) {
+          const { status, errors } = record(receipt);
+          if (status !== "failed") continue;
+          const code = Array.isArray(errors) ? record(errors[0]).code : undefined;
+          console.warn("WhatsApp delivery failed", typeof code === "number" ? code : "unknown");
+        }
+      }
+      if (!Array.isArray(value.messages)) continue;
       for (const item of value.messages) {
         const message = record(item);
         const from = message.from;

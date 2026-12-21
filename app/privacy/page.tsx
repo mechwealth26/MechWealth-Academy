@@ -21,7 +21,7 @@ export default function PrivacyPage() {
         ])}
       />
       <LegalPage
-        eyebrow="Privacy · Last updated 5 September 2026"
+        eyebrow="Privacy · Last updated 21 December 2026"
         title="Privacy Policy"
         intro="This notice explains what personal data this website handles, why it is used, who may receive it and the choices available to you."
       >
@@ -45,6 +45,15 @@ export default function PrivacyPage() {
           program of interest and message are optional. We use this information to understand and
           respond to your enquiry, keep an appropriate record of the conversation and prevent
           duplicate or abusive submissions.
+        </p>
+        <h3>WhatsApp enquiries</h3>
+        <p>
+          The WhatsApp button opens a chat with MECHWEALTH. When you send a message, WhatsApp
+          (Meta) shares your WhatsApp number, message and any menu selections with us. Our
+          automated service on GoDaddy uses these details to send replies through WhatsApp.
+          It temporarily keeps your number, message identifiers and language choice in server
+          memory to remember your preference and avoid duplicate replies. These entries expire
+          after 30 minutes and are cleared as new messages arrive.
         </p>
         <h3>Optional Google Analytics</h3>
         <p>
@@ -78,7 +87,8 @@ export default function PrivacyPage() {
         <h2>Sharing and international processing</h2>
         <p>
           Data is shared only where needed with service providers that support hosting, security,
-          analytics or enquiry handling, including GoDaddy for hosting, Resend for enquiry emails
+          analytics or enquiry handling, including GoDaddy for hosting, WhatsApp (Meta) for
+          WhatsApp conversations, Resend for enquiry emails
           and—only after consent—Google Analytics.
           These providers may process information outside India under their own data-processing
           terms. We do not sell personal data.

@@ -8,6 +8,13 @@ import { SERVICES } from "@/data/services";
 const appSecret = "test-only-app-secret";
 const phoneNumberId = "123456789";
 const sender = "15555550123";
+const socialSignOff = [
+  "\n\nFollow MECHWEALTH on social media.",
+  "",
+  "Instagram — https://www.instagram.com/mechwealth_academy/",
+  "Facebook — https://www.facebook.com/mechwealthacademy",
+  "YouTube — https://www.youtube.com/@mechwealth26",
+].join("\n");
 let messageNumber = 0;
 function payload(text: unknown = " HI ") {
   return {
@@ -17,6 +24,13 @@ function payload(text: unknown = " HI ") {
       messages: [{ id: `test-message-${++messageNumber}`, from: sender, type: "text", text: { body: text } }],
     } }] }],
   };
+}
+function tapButton(id: string) {
+  const event = payload();
+  Object.assign(event.entry[0].changes[0].value.messages[0], {
+    type: "interactive", interactive: { type: "button_reply", button_reply: { id } },
+  });
+  return POST(post(event));
 }
 function post(body: unknown, signature?: string) {
   const raw = typeof body === "string" ? body : JSON.stringify(body);
@@ -137,6 +151,7 @@ describe("WhatsApp webhook messages (all outbound requests mocked)", () => {
     const response = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]!.body)).interactive;
     expect(response.body.text).toContain(course.title);
     expect(response.body.text).toContain("https://mechwealth.com/contact");
+    expect(response.body.text.endsWith(socialSignOff)).toBe(true);
     expect(response.body.text.length).toBeLessThanOrEqual(1024);
     expect(response.action.buttons[0].reply.id).toBe("trading");
     if (course.slug === "practitioner") {
@@ -156,12 +171,25 @@ describe("WhatsApp webhook messages (all outbound requests mocked)", () => {
     expect(reply.action.buttons[0].reply.id).toBe("trading");
     expect(reply.body.text).toContain("https://mechwealth.com/contact");
   });
-  it.each(["demo", "service_enquiry"])("directs %s to enquiry without claiming a booking", async (choice) => {
-    expect((await POST(post(payload(choice)))).status).toBe(200);
-    const reply = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]!.body)).text.body;
-    expect(reply).toContain("https://mechwealth.com/contact");
-    expect(reply).not.toMatch(/booked|will call|auto-saved|Free Demo|share your Name/i);
-    expect(reply).not.toContain("Someone's private name");
+  it.each([
+    ["en", "No problem! 🙏\nWhenever you're ready, send Hi again.\nhttps://mechwealth.com"],
+    ["hi", "कोई बात नहीं! 🙏\nजब भी तैयार हों, फिर से Hi भेजें।\nhttps://mechwealth.com"],
+    ["kn", "ಪರವಾಗಿಲ್ಲ! 🙏\nನೀವು ಸಿದ್ಧರಾದಾಗ ಮತ್ತೆ Hi ಕಳುಹಿಸಿ.\nhttps://mechwealth.com"],
+  ])("adds the social links to %s enquiry replies and keeps No unchanged", async (lang, noReply) => {
+    expect((await tapButton(`lang_${lang}`)).status).toBe(200);
+    for (const choice of ["demo", "service_enquiry"]) {
+      vi.mocked(fetch).mockClear();
+      expect((await tapButton(choice)).status).toBe(200);
+      expect(fetch).toHaveBeenCalledTimes(1);
+      const reply = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]!.body)).text.body;
+      expect(reply).toContain("https://mechwealth.com/contact");
+      expect(reply.endsWith(socialSignOff)).toBe(true);
+      expect(reply).not.toMatch(/booked|will call|auto-saved|Free Demo|share your Name/i);
+    }
+    vi.mocked(fetch).mockClear();
+    expect((await tapButton("no_btn")).status).toBe(200);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]!.body)).text.body).toBe(noReply);
   });
   it("handles batched messages and ignores receipts, other numbers and invalid text/senders", async () => {
     const body = payload();
@@ -260,8 +288,14 @@ it("bounds stored retry IDs under a stream of distinct authenticated messages", 
 it.each(["inv_demat", "inv_mutual", "inv_insurance", "inv_physical", "inv_iepf"])("uses verified website copy for %s", async (id) => {
   const index = ["inv_demat", "inv_mutual", "inv_insurance", "inv_physical", "inv_iepf"].indexOf(id);
   await POST(post(payload(id)));
-  const reply = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]!.body)).interactive.body.text;
-  expect(reply).toContain(SERVICES[index].summary);
-  expect(reply).toContain(`https://mechwealth.com/services/${SERVICES[index].slug}`);
-  expect(reply).not.toContain("15 mins");
+  const prompt = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]!.body)).interactive;
+  expect(prompt.body.text).toContain(SERVICES[index].summary);
+  expect(prompt.body.text).toContain(`https://mechwealth.com/services/${SERVICES[index].slug}`);
+  expect(prompt.body.text).not.toContain("15 mins");
+  vi.mocked(fetch).mockClear();
+  expect((await tapButton(prompt.action.buttons[0].reply.id)).status).toBe(200);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  const reply = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]!.body)).text.body;
+  expect(reply).toContain("https://mechwealth.com/contact");
+  expect(reply.endsWith(socialSignOff)).toBe(true);
 });

@@ -3,6 +3,7 @@ import { COURSE_STAGES } from "@/data/courses";
 import { METHOD_PAGE, ONE_TO_ONE_PAGE, PRACTITIONER_PAGE } from "@/data/coursePages";
 import { FOUNDATION_LESSONS } from "@/data/foundationCourse";
 import { SERVICES } from "@/data/services";
+import { siteConfig } from "@/data/site";
 
 export const runtime = "nodejs";
 const API_VERSION = "v21.0";
@@ -11,6 +12,8 @@ type Reply = Record<string, unknown>;
 const courseIds = ["trading_foundational", "trading_practitioner", "trading_advanced", "trading_onetoone"];
 const serviceIds = ["inv_demat", "inv_mutual", "inv_insurance", "inv_physical", "inv_iepf"];
 const enquiryUrl = "https://mechwealth.com/contact";
+const [instagram, facebook, youtube] = siteConfig.socialLinks;
+const socialSignOff = `Follow MECHWEALTH on social media.\n\nInstagram — ${instagram}\nFacebook — ${facebook}\nYouTube — ${youtube}`;
 const lessonsBySlug = new Map<string, { title: string }[]>([
   ["foundation", FOUNDATION_LESSONS],
   [PRACTITIONER_PAGE.slug, PRACTITIONER_PAGE.lessons],
@@ -67,7 +70,8 @@ function replyFor(selection: string, from: string): Reply {
     if (selected && lessons) {
       const topics = lessons.map((lesson, index) => `${index + 1}. ${lesson.title}`).join("\n");
       const action = slug === "one-to-one" ? "Request mentorship details" : "Request the full syllabus";
-      return buttons(`*${selected.title} · Course outline*\n\n${topics}\n\n${action}: ${enquiryUrl}\nChoose ${selected.title} on the form.`, courseMenu);
+      const outline = `*${selected.title} · Course outline*\n\n${topics}\n\n${action}: ${enquiryUrl}\nChoose ${selected.title} on the form.`;
+      return buttons(`${outline}\n\n${socialSignOff}`, courseMenu);
     }
   }
   const course = COURSE_STAGES[courseIds.indexOf(selection)];
@@ -93,11 +97,14 @@ function replyFor(selection: string, from: string): Reply {
     hi: `पाठ्यक्रम देखने के लिए View courses पर टैप करके अपना कोर्स चुनें।\nपूरे पाठ्यक्रम या सेवाओं की जानकारी के लिए: ${enquiryUrl}`,
     kn: `ವಿಷಯಗಳನ್ನು ನೋಡಲು View courses ಒತ್ತಿ ನಿಮ್ಮ ಕೋರ್ಸ್ ಆಯ್ಕೆಮಾಡಿ.\nಪೂರ್ಣ ಪಠ್ಯಕ್ರಮ ಅಥವಾ ಸೇವೆಗಳ ಮಾಹಿತಿಗಾಗಿ: ${enquiryUrl}`,
   }[lang], courseMenu);
-  if (["demo", "service_enquiry"].includes(selection)) return text({
-    en: `For course and service enquiries, please use ${enquiryUrl}\nReply HI to see the menu again.`,
-    hi: `कोर्स और सेवाओं के बारे में पूछताछ के लिए ${enquiryUrl} पर जाएं।\nमेनू फिर से देखने के लिए HI भेजें।`,
-    kn: `ಕೋರ್ಸ್ ಮತ್ತು ಸೇವೆಗಳ ವಿಚಾರಣೆಗಾಗಿ ${enquiryUrl} ಬಳಸಿ.\nಮೆನು ಮತ್ತೆ ನೋಡಲು HI ಕಳುಹಿಸಿ.`,
-  }[lang]);
+  if (["demo", "service_enquiry"].includes(selection)) {
+    const enquiry = {
+      en: `For course and service enquiries, please use ${enquiryUrl}\nReply HI to see the menu again.`,
+      hi: `कोर्स और सेवाओं के बारे में पूछताछ के लिए ${enquiryUrl} पर जाएं।\nमेनू फिर से देखने के लिए HI भेजें।`,
+      kn: `ಕೋರ್ಸ್ ಮತ್ತು ಸೇವೆಗಳ ವಿಚಾರಣೆಗಾಗಿ ${enquiryUrl} ಬಳಸಿ.\nಮೆನು ಮತ್ತೆ ನೋಡಲು HI ಕಳುಹಿಸಿ.`,
+    }[lang];
+    return text(`${enquiry}\n\n${socialSignOff}`);
+  }
   return buttons("Please choose your language\nकृपया अपनी भाषा चुनें\nದಯವಿಟ್ಟು ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ", [
     { id: "lang_en", title: "English" }, { id: "lang_hi", title: "हिन्दी" }, { id: "lang_kn", title: "ಕನ್ನಡ" },
   ]);

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Navbar from "@/components/navigation/Navbar";
 import WebsiteChat from "@/components/WebsiteChat";
@@ -125,4 +125,28 @@ describe("mobile menu cleanup", () => {
     expect(document.documentElement.style.overflow).toBe("hidden");
     expect(lenis.start).not.toHaveBeenCalled();
   });
+});
+
+it("closes an expanded submenu before closing the mobile menu on Escape", () => {
+  renderPage();
+  openMenu();
+  const menu = screen.getByRole("dialog", { name: "Menu" });
+  const courses = within(menu).getByRole("button", { name: "Courses submenu" });
+
+  expect(courses.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(courses);
+  expect(courses.getAttribute("aria-expanded")).toBe("true");
+  expect(within(menu).getByRole("link", { name: "All courses" }).getAttribute("href")).toBe("/courses");
+  const foundation = within(menu).getByRole("link", { name: "Foundation Beginner" });
+  expect(foundation.getAttribute("href")).toBe("/courses/foundation");
+
+  foundation.focus();
+  fireEvent.keyDown(foundation, { key: "Escape" });
+  expect(courses.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(courses);
+  expect(document.documentElement.style.overflow).toBe("hidden");
+  fireEvent.keyDown(courses, { key: "Escape" });
+  act(() => vi.advanceTimersByTime(100));
+  expect(screen.queryByRole("dialog", { name: "Menu" })).toBeNull();
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open menu" }));
 });

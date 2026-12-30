@@ -8,7 +8,7 @@ import {
   Reveal,
   RevealListItem,
 } from "@/components/about/StorySections";
-import Breadcrumbs from "@/components/navigation/Breadcrumbs";
+import { StickyBreadcrumbs } from "@/components/navigation/Breadcrumbs";
 import ServiceAnimation from "@/components/services/ServiceAnimation";
 import Container from "@/components/ui/Container";
 import {
@@ -29,7 +29,14 @@ export default function ServicePageTemplate({
   const [visualActive, setVisualActive] = useState(false);
 
   return (
-    <main id="main" className="relative min-h-screen">
+    <main id="main" className="relative min-h-screen pt-16">
+      <StickyBreadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Services", href: "/services" },
+          { label: service.title },
+        ]}
+      />
       <header className="relative isolate overflow-hidden border-b border-white/[0.07]">
         <div
           aria-hidden
@@ -40,16 +47,9 @@ export default function ServicePageTemplate({
             backgroundSize: "56px 56px",
           }}
         />
-        <Container className="relative z-10 grid min-h-[48rem] gap-12 pb-20 pt-24 sm:pt-28 lg:grid-cols-[minmax(0,7fr)_minmax(24rem,5fr)] lg:items-start lg:gap-20">
+        <Container className="relative z-10 grid min-h-[48rem] gap-12 pb-20 pt-10 sm:pt-12 lg:grid-cols-[minmax(0,7fr)_minmax(24rem,5fr)] lg:items-start lg:gap-20">
           <div className="min-w-0">
             <Reveal>
-              <Breadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  { label: "Services", href: "/services" },
-                  { label: service.title },
-                ]}
-              />
               <p className="mt-10 font-mono text-[10px] uppercase tracking-[0.32em] text-gold-400">
                 {service.index} · {service.category}
               </p>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Container from "@/components/ui/Container";
 import { cn } from "@/lib/utils";
 
 export type BreadcrumbItem = {
@@ -48,5 +49,16 @@ export default function Breadcrumbs({
         })}
       </ol>
     </nav>
+  );
+}
+
+/** Keep detail-page navigation below the fixed site header. */
+export function StickyBreadcrumbs({ items, className }: { items: BreadcrumbItem[]; className?: string }) {
+  return (
+    <div className="sticky top-16 z-30 border-b border-white/[0.08] bg-ink-950">
+      <Container className={className}>
+        <Breadcrumbs items={items} />
+      </Container>
+    </div>
   );
 }

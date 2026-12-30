@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import CourseClosingCta from "@/components/courses/CourseClosingCta";
-import Breadcrumbs from "@/components/navigation/Breadcrumbs";
+import { StickyBreadcrumbs } from "@/components/navigation/Breadcrumbs";
 import JsonLd from "@/components/seo/JsonLd";
 import Container from "@/components/ui/Container";
 import LessonJourney from "@/components/foundation/LessonJourney";
@@ -25,7 +25,7 @@ const { facts } = FOUNDATION_OVERVIEW;
 
 export default function FoundationCoursePage() {
   return (
-    <main id="main">
+    <main id="main" className="pt-16">
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -41,21 +41,20 @@ export default function FoundationCoursePage() {
           path: "/courses/foundation",
         })}
       />
+      <StickyBreadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Courses", href: "/courses" },
+          { label: "Foundation Course" },
+        ]}
+      />
       {/* Hero */}
       <section className="relative flex min-h-[68svh] items-start overflow-hidden border-b border-white/5">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(15,174,125,0.08),transparent_55%),radial-gradient(ellipse_at_top_left,rgba(212,175,55,0.05),transparent_50%)]"
         />
-        <Container className="relative pb-16 pt-24 sm:pt-28">
-          <Breadcrumbs
-            className="mb-10"
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Courses", href: "/courses" },
-              { label: "Foundation Course" },
-            ]}
-          />
+        <Container className="relative pb-16 pt-10 sm:pt-12">
           <p className="flex items-center gap-4 font-mono text-xs uppercase tracking-[0.35em] text-gold-400">
             <span aria-hidden className="h-px w-10 bg-gold-400/60" />
             {FOUNDATION_OVERVIEW.eyebrow}

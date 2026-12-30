@@ -9,6 +9,7 @@ import { buttonClasses } from "@/lib/buttonStyles";
 import { useLenis } from "@/hooks/useLenis";
 import BrandMark from "@/components/ui/BrandMark";
 import ThemeSwitcher from "@/components/theme/ThemeSwitcher";
+import NavigationSubmenu, { navigationSubmenus } from "./NavigationSubmenu";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const FOCUSABLE_SELECTOR = [
@@ -183,26 +184,34 @@ export default function Navbar() {
           <ul className="hidden items-center gap-7 xl:flex xl:justify-self-center 2xl:gap-8">
             {siteConfig.nav.map((item) => {
               const active = isActive(item.href);
+              const submenu = navigationSubmenus[item.href];
+              const parentLink = (
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative flex min-h-11 min-w-11 items-center justify-center text-sm transition-colors duration-300 ${
+                    active
+                      ? "text-gold-400"
+                      : "text-cream-300 hover:text-cream-100"
+                  }`}
+                >
+                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-indicator"
+                      transition={{ duration: 0.35, ease: EASE }}
+                      className="absolute inset-x-0 -bottom-0.5 h-px bg-gold-500"
+                    />
+                  )}
+                </Link>
+              );
               return (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`relative flex min-h-11 min-w-11 items-center justify-center text-sm transition-colors duration-300 ${
-                      active
-                        ? "text-gold-400"
-                        : "text-cream-300 hover:text-cream-100"
-                    }`}
-                  >
-                    {item.label}
-                    {active && (
-                      <motion.span
-                        layoutId="nav-active-indicator"
-                        transition={{ duration: 0.35, ease: EASE }}
-                        className="absolute inset-x-0 -bottom-0.5 h-px bg-gold-500"
-                      />
-                    )}
-                  </Link>
+                  {submenu ? (
+                    <NavigationSubmenu key={pathname} label={item.label} links={submenu} pathname={pathname} desktop>
+                      {parentLink}
+                    </NavigationSubmenu>
+                  ) : parentLink}
                 </li>
               );
             })}
@@ -281,6 +290,23 @@ export default function Navbar() {
                 <ul>
                   {siteConfig.nav.map((item, i) => {
                     const active = isActive(item.href);
+                    const submenu = navigationSubmenus[item.href];
+                    const parentLink = (
+                      <Link
+                        ref={i === 0 ? firstLinkRef : undefined}
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex min-h-11 touch-manipulation items-center py-2.5 font-display text-2xl font-semibold transition-colors duration-300 sm:text-3xl ${
+                          active ? "text-gold-400" : "text-cream-100"
+                        }`}
+                      >
+                        <span className="mr-4 font-mono text-xs tracking-[0.2em] text-accent-muted">
+                          0{i + 1}
+                        </span>
+                        {item.label}
+                      </Link>
+                    );
                     return (
                       <li key={item.href} className="overflow-hidden">
                         <motion.div
@@ -292,20 +318,16 @@ export default function Navbar() {
                             ease: EASE,
                           }}
                         >
-                          <Link
-                            ref={i === 0 ? firstLinkRef : undefined}
-                            href={item.href}
-                            onClick={() => setOpen(false)}
-                            aria-current={active ? "page" : undefined}
-                            className={`flex min-h-11 touch-manipulation items-center py-2.5 font-display text-2xl font-semibold transition-colors duration-300 sm:text-3xl ${
-                              active ? "text-gold-400" : "text-cream-100"
-                            }`}
-                          >
-                            <span className="mr-4 font-mono text-xs tracking-[0.2em] text-accent-muted">
-                              0{i + 1}
-                            </span>
-                            {item.label}
-                          </Link>
+                          {submenu ? (
+                            <NavigationSubmenu
+                              label={item.label}
+                              links={submenu}
+                              pathname={pathname}
+                              onNavigate={() => setOpen(false)}
+                            >
+                              {parentLink}
+                            </NavigationSubmenu>
+                          ) : parentLink}
                         </motion.div>
                       </li>
                     );

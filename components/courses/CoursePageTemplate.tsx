@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import CourseClosingCta from "@/components/courses/CourseClosingCta";
-import Breadcrumbs from "@/components/navigation/Breadcrumbs";
+import { StickyBreadcrumbs } from "@/components/navigation/Breadcrumbs";
 import Container from "@/components/ui/Container";
 import LessonJourney from "@/components/foundation/LessonJourney";
 import JsonLd from "@/components/seo/JsonLd";
@@ -36,7 +36,6 @@ function CourseHero({
   content: CoursePageContent;
 }) {
   const headlineBottom = content.headlineBottom.replace(/\.$/, "");
-  const courseName = content.eyebrow.split("·")[0].trim();
 
   return (
     <section className="relative flex min-h-[68svh] items-start overflow-hidden border-b border-white/5">
@@ -44,15 +43,7 @@ function CourseHero({
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(15,174,125,0.08),transparent_55%),radial-gradient(ellipse_at_top_left,rgba(212,175,55,0.05),transparent_50%)]"
       />
-      <Container className="relative pb-16 pt-24 sm:pt-28">
-        <Breadcrumbs
-          className="mb-10"
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Courses", href: "/courses" },
-            { label: courseName },
-          ]}
-        />
+      <Container className="relative pb-16 pt-10 sm:pt-12">
         <p className="flex items-center gap-4 font-mono text-xs uppercase tracking-[0.35em] text-gold-400">
           <span aria-hidden className="h-px w-10 bg-gold-400/60" />
           {content.eyebrow}
@@ -103,7 +94,7 @@ export default function CoursePageTemplate({
 }) {
   const mentorship = content.slug === "one-to-one";
   return (
-    <main id="main">
+    <main id="main" className="pt-16">
       {/* Structured data: Course, breadcrumbs and FAQ */}
       <JsonLd
         data={courseJsonLd({
@@ -120,6 +111,13 @@ export default function CoursePageTemplate({
         ])}
       />
 
+      <StickyBreadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Courses", href: "/courses" },
+          { label: content.eyebrow.split("·")[0].trim() },
+        ]}
+      />
       {/* Hero */}
       <CourseHero content={content} />
 

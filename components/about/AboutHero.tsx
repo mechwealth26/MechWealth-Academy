@@ -18,9 +18,17 @@ const CANDLES = Array.from({ length: 48 }, (_, i) => {
     lo: Math.min(o, c) - 14,
   };
 });
-// Close-line points through the tape
-const LINE = CANDLES.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x + 5} ${360 - c.top}`).join(" ");
-const LAST_CANDLE = CANDLES[CANDLES.length - 1];
+// Round the decorative trace between successive points.
+const POINTS = CANDLES.map((candle) => ({ x: candle.x + 5, y: 360 - candle.top }));
+const FIRST_POINT = POINTS[0];
+const LAST_POINT = POINTS[POINTS.length - 1];
+const LINE = [
+  `M ${FIRST_POINT.x} ${FIRST_POINT.y}`,
+  ...POINTS.slice(1).map((point, index) => {
+    const next = POINTS[index + 2] ?? point;
+    return `Q ${point.x} ${point.y} ${(point.x + next.x) / 2} ${(point.y + next.y) / 2}`;
+  }),
+].join(" ");
 
 export default function AboutHero({
   eyebrow,
@@ -47,11 +55,11 @@ export default function AboutHero({
             backgroundSize: "56px 56px",
           }}
         />
-        {/* Keep the complete tape in frame even when hero content changes its height. */}
+        {/* Keep the faded market trace behind the heading and introduction. */}
         <svg
           viewBox="0 0 1228 400"
           preserveAspectRatio="none"
-          className="absolute inset-x-0 bottom-0 z-0 h-[70%] w-full"
+          className="absolute inset-x-0 top-16 z-0 h-[min(64%,27rem)] w-full opacity-55 [mask-image:linear-gradient(to_right,transparent,#000_14%,#000_84%,transparent)]"
         >
           {CANDLES.map((c, i) => (
             <g key={i} opacity={reduce ? 0.12 : 0.16}>
@@ -66,11 +74,15 @@ export default function AboutHero({
             fill="none"
             stroke="var(--color-gold-400)"
             strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity="0.62"
+            vectorEffect="non-scaling-stroke"
             initial={reduce ? false : { pathLength: 0 }}
             animate={{ pathLength: 1 }}
             transition={{ duration: 2.8, ease: "easeInOut", delay: 0.9 }}
           />
-          <circle r="4" fill="var(--color-gold-400)" cx={LAST_CANDLE.x + 5} cy={360 - LAST_CANDLE.top}>
+          <circle r="3" fill="var(--color-gold-400)" cx={LAST_POINT.x} cy={LAST_POINT.y}>
             {!reduce && (
               <animate attributeName="opacity" values="1;0.2;1" dur="2s" repeatCount="indefinite" />
             )}

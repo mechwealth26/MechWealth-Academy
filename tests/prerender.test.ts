@@ -60,6 +60,22 @@ describe("prerendered routes (requires a completed production build)", () => {
     expect(new RegExp(redirect.regex).test("/training/unrelated-page")).toBe(false);
   });
 
+  it.each([
+    ["/services/mutual-fund-distributor", "/services/mutual-funds"],
+    ["/services/physical-share-dematerialisation", "/services/physical-share-services"],
+    ["/services/iepf-claim-assistance", "/services/iepf-claims"],
+    ["/sitemap", "/sitemap.xml"],
+  ])("permanently redirects %s to %s", (source, destination) => {
+    const manifest = JSON.parse(readFileSync(path.join(buildDir, "../../routes-manifest.json"), "utf8"));
+    const redirect = manifest.redirects.find((entry: { source: string }) => entry.source === source);
+    expect(redirect).toMatchObject({ destination, statusCode: 308 });
+    const pattern = new RegExp(redirect.regex);
+    expect(pattern.test(source)).toBe(true);
+    expect(pattern.test(destination)).toBe(false);
+    expect(pattern.test(`${source}/unrelated-page`)).toBe(false);
+    expect(pattern.test("/services/unrelated-page")).toBe(false);
+  });
+
   it("permanently redirects the legacy Terms URL without redirecting unrelated legal URLs", () => {
     const manifest = JSON.parse(readFileSync(path.join(buildDir, "../../routes-manifest.json"), "utf8"));
     const redirect = manifest.redirects.find((entry: { source: string }) => entry.source === "/legal/terms-of-use");

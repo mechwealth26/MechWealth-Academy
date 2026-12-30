@@ -33,7 +33,7 @@ export default function AcademyPrograms() {
               One craft.
             </>
           }
-          description="A structured path from first principles to professional execution. Every program builds on the last — no shortcuts, no noise."
+          description="Explore five topics taught across four course stages. The stages take you from market basics to testing a trading plan and reviewing it with a mentor."
         />
 
         <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">

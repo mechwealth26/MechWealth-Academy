@@ -152,7 +152,7 @@ export const PRACTITIONER_PAGE: CoursePageContent = {
     },
   ],
   ctaHeadline: "See charts the way professionals do.",
-  ctaLabel: "Request the syllabus",
+  ctaLabel: COURSE_STAGES[1].cta.label,
 };
 
 export const METHOD_PAGE: CoursePageContent = {
@@ -263,7 +263,7 @@ export const METHOD_PAGE: CoursePageContent = {
     },
   ],
   ctaHeadline: "Opinions are cheap. Methods are tested.",
-  ctaLabel: "Request the syllabus",
+  ctaLabel: COURSE_STAGES[2].cta.label,
 };
 
 export const ONE_TO_ONE_PAGE: CoursePageContent = {
@@ -346,7 +346,7 @@ export const ONE_TO_ONE_PAGE: CoursePageContent = {
       num: "05",
       title: "An Ongoing Path",
       summary:
-        "Mentorship doesn't end at a syllabus. We set a cadence — reviews, check-ins and new goals — shaped entirely around where you are and where you're stuck.",
+        "We agree on a cadence for reviews, check-ins and new goals based on your plan, your trading journal and what you want to improve.",
       points: [
         "A cadence agreed between us",
         "Goals revised as you grow",
@@ -374,5 +374,5 @@ export const ONE_TO_ONE_PAGE: CoursePageContent = {
     },
   ],
   ctaHeadline: "Bring your plan. We'll start there.",
-  ctaLabel: "Request details",
+  ctaLabel: COURSE_STAGES[3].cta.label,
 };

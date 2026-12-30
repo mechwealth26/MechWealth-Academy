@@ -5,6 +5,7 @@ import LessonDemo from "@/components/foundation/LessonDemo";
 import ResourceArticleBody from "@/components/resources/ResourceArticleBody";
 import ResourceSources from "@/components/resources/ResourceSources";
 import { RESOURCES } from "@/data/resources";
+import { COURSE_STAGES } from "@/data/courses";
 
 export const dynamicParams = false;
 
@@ -13,6 +14,16 @@ export function generateStaticParams() {
 }
 
 type Props = { params: Promise<{ slug: string }> };
+
+const COURSE_READING: Partial<Record<string, { slug: string; topic: string }>> = {
+  "anatomy-of-a-candle": { slug: "foundation", topic: "candle anatomy" },
+  "six-candlestick-patterns": { slug: "practitioner", topic: "candlestick context" },
+  "support-resistance-zones": { slug: "practitioner", topic: "support and resistance" },
+  "pre-open-session": { slug: "foundation", topic: "order flow and market mechanics" },
+  "position-sizing": { slug: "method", topic: "position sizing and written rules" },
+  "real-cost-of-overtrading": { slug: "method", topic: "trading costs and expectancy" },
+  "why-you-sell-winners-early": { slug: "method", topic: "testing written exit rules" },
+};
 
 function findArticle(slug: string) {
   const article = RESOURCES.find((resource) => resource.slug === slug);
@@ -38,7 +49,11 @@ export default async function ResourcePage({ params }: Props) {
   const index = RESOURCES.indexOf(article);
   const previous = RESOURCES[index - 1];
   const next = RESOURCES[index + 1];
-  const related = RESOURCES.filter((resource) => article.related.includes(resource.slug));
+  const related = RESOURCES.filter(
+    (resource) => article.related.includes(resource.slug) && resource !== previous && resource !== next,
+  );
+  const reading = COURSE_READING[article.slug];
+  const course = COURSE_STAGES.find((stage) => stage.slug === reading?.slug);
 
   return (
     <main id="main" className="relative min-h-screen">
@@ -54,20 +69,30 @@ export default async function ResourcePage({ params }: Props) {
           {article.minutes} min · Interactive lesson · Educational only — not advice
         </p>
         <div className="mt-8 h-64 overflow-hidden rounded-xl border border-white/10 sm:h-80">
-          <LessonDemo variant={article.demo} active animate />
+          <LessonDemo variant={article.demo} active pausable />
         </div>
         <ResourceArticleBody content={article.content} />
         <ResourceSources article={article} />
-        <nav aria-label="Related resources" className="mt-14 border-t border-white/10 pt-8">
-          <h2 className="font-mono text-[11px] uppercase tracking-[0.3em] text-stone-400">Continue here</h2>
-          <div className="mt-4 grid gap-3">
-            {related.map((resource) => (
-              <Link key={resource.slug} href={`/resources/${resource.slug}`} className="rounded-xl border border-white/[0.09] px-5 py-4 font-display text-base text-stone-100 hover:border-gold-400 hover:text-gold-400">
-                {resource.title} →
-              </Link>
-            ))}
-          </div>
-        </nav>
+        {reading && course && (
+          <p className="mt-8 text-sm leading-6 text-copy-secondary">
+            Continue learning about {reading.topic} in{" "}
+            <Link href={`/courses/${course.slug}`} className="inline-flex min-h-11 items-center text-gold-400 underline underline-offset-4">
+              {course.title}
+            </Link>.
+          </p>
+        )}
+        {related.length > 0 && (
+          <nav aria-label="Related resources" className="mt-14 border-t border-white/10 pt-8">
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.3em] text-stone-400">Continue here</h2>
+            <div className="mt-4 grid gap-3">
+              {related.map((resource) => (
+                <Link key={resource.slug} href={`/resources/${resource.slug}`} className="rounded-xl border border-white/[0.09] px-5 py-4 font-display text-base text-stone-100 hover:border-gold-400 hover:text-gold-400">
+                  {resource.title} →
+                </Link>
+              ))}
+            </div>
+          </nav>
+        )}
         <nav aria-label="Article navigation" className="mt-12 flex flex-wrap justify-between gap-4 text-sm text-gold-400">
           {previous && <Link className="inline-flex min-h-11 items-center" href={`/resources/${previous.slug}`}>← {previous.title}</Link>}
           {next && <Link className="ml-auto inline-flex min-h-11 items-center" href={`/resources/${next.slug}`}>{next.title} →</Link>}

@@ -11,6 +11,7 @@ import { FOUNDATION_LESSONS } from "@/data/foundationCourse";
  */
 export default function LessonJourney({
   lessons = FOUNDATION_LESSONS,
+  itemLabel = "Lesson",
 }: {
   lessons?: {
     num: string;
@@ -19,6 +20,7 @@ export default function LessonJourney({
     points: string[];
     demo: string;
   }[];
+  itemLabel?: "Lesson" | "Topic";
 }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
@@ -45,7 +47,7 @@ export default function LessonJourney({
     <div className="relative lg:grid lg:grid-cols-[13rem_1fr] lg:gap-12">
       {/* Sticky progress rail */}
       <aside
-        aria-label="Lesson progress"
+        aria-label={`${itemLabel} progress`}
         className="sticky top-24 hidden h-fit flex-col gap-1 self-start lg:flex"
       >
         {lessons.map((l, i) => (
@@ -64,7 +66,7 @@ export default function LessonJourney({
           </a>
         ))}
         <p className="mt-6 border-l border-white/10 pl-4 pt-4 font-mono text-[11px] leading-relaxed text-copy-muted">
-          LESSON {(activeIdx + 1).toString().padStart(2, "0")} /{" "}
+          {itemLabel.toUpperCase()} {(activeIdx + 1).toString().padStart(2, "0")} /{" "}
           {lessons.length.toString().padStart(2, "0")}
         </p>
       </aside>
@@ -79,7 +81,7 @@ export default function LessonJourney({
             ref={(el) => {
               sectionRefs.current[i] = el;
             }}
-            aria-label={`Lesson ${lesson.num} ${lesson.title}`}
+            aria-label={`${itemLabel} ${lesson.num} ${lesson.title}`}
             className="scroll-mt-20 border-t border-white/5 py-16 first:border-t-0 md:py-20"
           >
             <div className="grid items-center gap-10 md:grid-cols-2 md:gap-14">
@@ -121,8 +123,10 @@ export default function LessonJourney({
                 </ul>
               </div>
 
-              <div className="overflow-hidden rounded-sm border border-white/8 bg-ink-950/60 p-4 md:h-[22rem] md:p-5">
-                <LessonDemo variant={lesson.demo} active={i === activeIdx} />
+              <div className="flex flex-col overflow-hidden rounded-sm border border-white/8 bg-ink-950/60 p-4 md:h-[22rem] md:p-5">
+                <div className="h-56 min-h-0 md:h-auto md:flex-1">
+                  <LessonDemo variant={lesson.demo} active={i === activeIdx} pausable />
+                </div>
                 <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.25em] text-copy-muted">
                   Fig. {lesson.num} — illustrative demonstration
                 </p>

@@ -36,7 +36,7 @@ describe("reader overlay coordination", () => {
   it("suspends unanswered consent, confines focus, then restores usable consent without choosing for the visitor", async () => {
     const page = renderPage();
     await screen.findByRole("button", { name: "Reject" });
-    const opener = screen.getByRole("link", { name: "Read Read the Candle" });
+    const opener = screen.getByRole("link", { name: "Read the Candle" });
     fireEvent.click(opener);
     const dialog = screen.getByRole("dialog", { name: "Read the Candle" });
     expect(screen.queryByRole("button", { name: "Reject" })).toBeNull();
@@ -74,7 +74,7 @@ describe("reader overlay coordination", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: "Reject" })).toBeNull());
     fireEvent.click(screen.getByRole("button", { name: "Cookie preferences" }));
     expect(await screen.findByRole("button", { name: "Reject" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("link", { name: "Read Read the Candle" }));
+    fireEvent.click(screen.getByRole("link", { name: "Read the Candle" }));
     expect(screen.queryByRole("button", { name: "Reject" })).toBeNull();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(await screen.findByRole("button", { name: "Reject" })).toBeTruthy();
@@ -83,7 +83,7 @@ describe("reader overlay coordination", () => {
 
   it("dismisses the theme menu before the reader, restoring focus at both steps", async () => {
     renderPage();
-    const opener = screen.getByRole("link", { name: "Read Read the Candle" });
+    const opener = screen.getByRole("link", { name: "Read the Candle" });
     fireEvent.click(opener);
     const theme = screen.getByRole("button", { name: /Theme:/ });
     fireEvent.click(theme);

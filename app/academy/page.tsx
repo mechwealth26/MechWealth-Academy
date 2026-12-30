@@ -128,8 +128,10 @@ export default function AcademyPage() {
                 </h2>
               </div>
               <p className="text-sm leading-6 text-copy-secondary lg:border-l lg:border-white/[0.1] lg:pl-7">
-                Each discipline answers a different market question. Together,
-                they form the complete language of analysis, execution and risk.
+                The five disciplines are topics within the academy&apos;s four
+                course stages. Start with Foundation, build your chart-reading
+                routine in Practitioner, test your rules in Method, then review
+                your own process in One-to-One mentorship.
               </p>
             </div>
 
@@ -152,8 +154,7 @@ export default function AcademyPage() {
 
             <div className="mt-8 flex flex-col gap-4 border-t border-white/[0.08] pt-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-xl font-mono text-[10px] uppercase leading-5 tracking-[0.18em] text-cream-500">
-                Start with the discipline you need. Progress through the system
-                at a pace that protects understanding.
+                Each discipline links to a course that covers the topic.
               </p>
               <Link
                 href="/courses"
@@ -256,7 +257,6 @@ export default function AcademyPage() {
               </article>
 
               <article className="relative overflow-hidden border border-gold-400/20 bg-gold-400/[0.045] p-7 [border-radius:var(--radius-lg)] sm:p-9 lg:col-span-7">
-                <div aria-hidden className="absolute -right-10 -top-10 font-display text-[12rem] leading-none text-gold-400/[0.035]">05</div>
                 <p className="relative font-mono text-[10px] uppercase tracking-[0.28em] text-gold-400/80">
                   Risk is not an appendix
                 </p>

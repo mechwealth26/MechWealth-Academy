@@ -16,6 +16,14 @@ function fill(labelText: string, value: string) {
 }
 
 describe("EnquiryForm", () => {
+  it("describes the message field's sensitive-data warning to assistive technology", () => {
+    render(<EnquiryForm />);
+    const message = screen.getByRole("textbox", { name: /Message/i });
+    expect(message.getAttribute("aria-describedby")).toBe("message-help");
+    expect(document.getElementById("message-help")?.textContent)
+      .toContain("PAN, Aadhaar, bank details or one-time passwords (OTPs)");
+  });
+
   it("lets a beginner leave the course optional or select an existing course", () => {
     render(<EnquiryForm />);
     const course = screen.getByRole("combobox", { name: /Course you are interested in/i }) as HTMLSelectElement;

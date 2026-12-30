@@ -5,6 +5,7 @@ import Breadcrumbs from "@/components/navigation/Breadcrumbs";
 import JsonLd from "@/components/seo/JsonLd";
 import Container from "@/components/ui/Container";
 import LessonJourney from "@/components/foundation/LessonJourney";
+import { COURSE_STAGES } from "@/data/courses";
 import { breadcrumbJsonLd, courseJsonLd } from "@/lib/seo";
 import { buttonClasses } from "@/lib/buttonStyles";
 import {
@@ -83,8 +84,8 @@ export default function FoundationCoursePage() {
             ))}
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/contact" className={buttonClasses("primary")}>
-              Enquire about course <span aria-hidden>→</span>
+            <Link href={COURSE_STAGES[0].cta.href} className={buttonClasses("primary")}>
+              {COURSE_STAGES[0].cta.label} <span aria-hidden>→</span>
             </Link>
           </div>
         </Container>
@@ -179,7 +180,7 @@ export default function FoundationCoursePage() {
       <CourseClosingCta
         eyebrow="Foundation · Stage 01 of 04"
         headline="Begin where every trader should."
-        primaryLabel="Request the syllabus"
+        primaryLabel={COURSE_STAGES[0].cta.label}
       />
     </main>
   );

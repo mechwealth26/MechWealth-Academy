@@ -85,7 +85,7 @@ function CourseHero({
         </dl>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/contact" className={buttonClasses("primary")}>
-            Enquire about course <span aria-hidden>→</span>
+            {content.ctaLabel} <span aria-hidden>→</span>
           </Link>
         </div>
       </Container>
@@ -101,6 +101,7 @@ export default function CoursePageTemplate({
   /** Optional immersive section rendered before the curriculum. */
   interlude?: ReactNode;
 }) {
+  const mentorship = content.slug === "one-to-one";
   return (
     <main id="main">
       {/* Structured data: Course, breadcrumbs and FAQ */}
@@ -151,7 +152,7 @@ export default function CoursePageTemplate({
         <Container>
           <header className="mb-12 max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-[0.3em] text-gold-400">
-              Curriculum · {content.lessons.length} lessons
+              {mentorship ? `Mentorship topics · ${content.lessons.length} areas` : `Curriculum · ${content.lessons.length} lessons`}
             </p>
             <h2 className="mt-4 font-display text-3xl uppercase tracking-wide text-cream-50 md:text-4xl">
               {content.curriculumTitle}
@@ -160,7 +161,7 @@ export default function CoursePageTemplate({
               {content.curriculumIntro}
             </p>
           </header>
-          <LessonJourney lessons={content.lessons} />
+          <LessonJourney lessons={content.lessons} itemLabel={mentorship ? "Topic" : "Lesson"} />
         </Container>
       </section>
 

@@ -104,7 +104,7 @@ function ResourceCard({
       onFocus={() => onHover(true)}
       onBlur={() => onHover(false)}
       className={`flex flex-col overflow-hidden rounded-xl border border-white/[0.09] bg-gradient-to-b from-white/[0.03] to-transparent text-left ${clickableCardInteraction}`}
-      aria-label={`Read ${resource.title}`}
+      aria-label={resource.title}
     >
       <ClickableCardAccent />
       {/* Live preview — animates only while hovered */}
@@ -316,7 +316,7 @@ function ResourceReader({
       : null;
   const related = article.related
     .map((s) => RESOURCES.find((r) => r.slug === s))
-    .filter((r): r is ResourceArticle => Boolean(r));
+    .filter((r): r is ResourceArticle => Boolean(r) && r !== prev && r !== next);
 
   // Reset scroll + focus per article
   useEffect(() => {
@@ -485,7 +485,7 @@ function ResourceReader({
 
           {/* Live visualization */}
           <div className="mt-8 h-64 overflow-hidden rounded-xl border border-white/10 sm:h-80">
-            <LessonDemo variant={article.demo} active animate />
+            <LessonDemo variant={article.demo} active pausable />
           </div>
 
           {/* Body */}

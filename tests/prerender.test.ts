@@ -34,7 +34,10 @@ describe("course selection initial HTML (requires a completed production build)"
     expect(hero.textContent).toContain(course.audience);
     expect(hero.textContent).toContain(course.level);
     expect(hero.textContent).toContain("Before joining");
-    expect(hero.querySelector('a[href="/contact"]')?.textContent).toContain("Enquire about course");
+    expect(hero.querySelector('a[href="/contact"]')?.textContent).toContain(course.cta.label);
+    const enquiryLinks = [...document.querySelectorAll('main a[href="/contact"]')]
+      .filter((link) => link.textContent?.includes(course.cta.label));
+    expect(enquiryLinks).toHaveLength(2);
   });
 
   it("explains each course in the comparison without JavaScript or hidden panels", () => {
@@ -166,7 +169,15 @@ describe("prerendered routes (requires a completed production build)", () => {
     for (const route of SITE_ROUTES) {
       const html = htmlFor(route.path);
       expect(html).toBeTruthy();
-      expect(html).toContain('rel="canonical"');
+      const document = new DOMParser().parseFromString(html!, "text/html");
+      expect(document.querySelectorAll("main")).toHaveLength(1);
+      expect(document.querySelectorAll("#main")).toHaveLength(1);
+      const canonicals = document.querySelectorAll('link[rel="canonical"]');
+      expect(canonicals).toHaveLength(1);
+      expect(new URL(canonicals[0].getAttribute("href")!).href).toBe(absoluteUrl(route.path));
+      expect(document.querySelector('footer a[href="#disclaimer"]')?.textContent).toBe("Disclaimer");
+      expect(document.querySelector("footer #disclaimer")?.textContent).toContain("performance guarantees");
+      expect(document.querySelector('footer a[href="/sitemap.xml"]')?.textContent).toBe("Sitemap");
     }
   });
 });
@@ -191,6 +202,8 @@ describe("resource initial HTML (requires a completed production build)", () => 
     for (const slug of article.related) {
       expect(document.querySelector(`a[href="/resources/${slug}"]`)).not.toBeNull();
     }
+    const navigation = [...document.querySelectorAll('article nav a[href^="/resources/"]')];
+    expect(new Set(navigation.map((link) => link.getAttribute("href"))).size).toBe(navigation.length);
     for (const source of article.sources ?? []) {
       expect(document.querySelector(`a[href="${source.url}"]`)).not.toBeNull();
     }

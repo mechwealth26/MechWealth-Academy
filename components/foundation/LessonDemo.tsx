@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { getCanvasPalette } from "@/lib/theme";
 
 /**
@@ -83,13 +83,19 @@ export default function LessonDemo({
   variant,
   active,
   animate = true,
+  pausable = false,
 }: {
   variant: string;
   active: boolean;
   /** When false, draw a single static frame instead of looping (card previews). */
   animate?: boolean;
+  pausable?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const canvasId = useId();
+  const [paused, setPaused] = useState(false);
+  const lastFrame = useRef(2600);
+  const playing = animate && !paused;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -99,8 +105,8 @@ export default function LessonDemo({
 
     let raf = 0;
     const series = buildSeries(34);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)")
-      .matches;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let reduce = motionPreference.matches;
 
     // Skip all drawing while this demo is far outside the viewport.
     // Without this, every lesson on the page keeps a live rAF+draw loop
@@ -112,8 +118,7 @@ export default function LessonDemo({
         visible = e.isIntersecting;
         // Static-frame demos need an explicit repaint when they re-enter
         // the viewport (no self-scheduling loop to recover for them).
-        if (!was && visible && !(animate && !reduce))
-          raf = requestAnimationFrame(render);
+        if (!was && visible && !(playing && !reduce)) render(reduce ? 2600 : lastFrame.current);
       },
       { rootMargin: "120px" }
     );
@@ -124,11 +129,12 @@ export default function LessonDemo({
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const loopsAgain = animate && !reduce;
+      const loopsAgain = playing && !reduce;
       if (!visible || w === 0) {
         if (loopsAgain) raf = requestAnimationFrame(render);
         return;
       }
+      if (!reduce) lastFrame.current = t;
       if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
         canvas.width = w * dpr;
         canvas.height = h * dpr;
@@ -519,35 +525,55 @@ export default function LessonDemo({
         }
       }
 
-      // Continue looping ONLY while animation is requested and motion is
-      // allowed. The previous condition (`!reduce || !animate`) kept
-      // "static preview" mode animating forever whenever reduce was off.
-      if (animate && !reduce) raf = requestAnimationFrame(render);
+      if (loopsAgain) raf = requestAnimationFrame(render);
     };
 
-    if (animate && !reduce) {
-      raf = requestAnimationFrame(render);
-    } else {
-      // Static frame (preview mode or prefers-reduced-motion)
-      render(2600);
-    }
-    const onThemeChange = () => {
-      if (!(animate && !reduce)) render(2600);
+    const updateMotion = () => {
+      cancelAnimationFrame(raf);
+      reduce = motionPreference.matches;
+      if (playing && !reduce) raf = requestAnimationFrame(render);
+      else render(reduce ? 2600 : lastFrame.current);
     };
+    updateMotion();
+    const onThemeChange = () => {
+      if (!(playing && !reduce)) render(reduce ? 2600 : lastFrame.current);
+    };
+    motionPreference.addEventListener("change", updateMotion);
     window.addEventListener("mechwealth:theme-change", onThemeChange);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      motionPreference.removeEventListener("change", updateMotion);
       window.removeEventListener("mechwealth:theme-change", onThemeChange);
     };
-  }, [variant, animate]);
+  }, [variant, playing]);
 
-  return (
+  const canvas = (
     <canvas
+      id={pausable ? canvasId : undefined}
       ref={canvasRef}
       aria-hidden
-      className="h-56 w-full md:h-full"
-      style={{ opacity: active ? 1 : 0.45, transition: "opacity 400ms" }}
+      className={pausable
+        ? "block min-h-0 w-full flex-1 basis-0 transition-opacity duration-[400ms] motion-reduce:transition-none"
+        : "h-56 w-full transition-opacity duration-[400ms] motion-reduce:transition-none md:h-full"}
+      style={{ opacity: active ? 1 : 0.45 }}
     />
+  );
+  if (!pausable) return canvas;
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 justify-end px-2 pt-2 motion-reduce:hidden">
+        <button
+          type="button"
+          aria-controls={canvasId}
+          onClick={() => setPaused((value) => !value)}
+          className="min-h-11 rounded-full border border-white/10 px-4 text-xs text-copy-secondary hover:border-gold-400/40 hover:text-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+        >
+          {paused ? "Resume chart animation" : "Pause chart animation"}
+        </button>
+      </div>
+      {canvas}
+    </div>
   );
 }

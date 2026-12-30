@@ -37,6 +37,7 @@ function Field({
   textarea = false,
   autoComplete,
   error,
+  help,
   maxLength,
 }: {
   id: string;
@@ -46,10 +47,11 @@ function Field({
   textarea?: boolean;
   autoComplete?: string;
   error?: string;
+  help?: string;
   maxLength: number;
 }) {
   const invalid = Boolean(error);
-  const describedBy = invalid ? errorId(id) : undefined;
+  const describedBy = [help && `${id}-help`, invalid && errorId(id)].filter(Boolean).join(" ") || undefined;
   return (
     <div className="group relative">
       <label
@@ -59,6 +61,7 @@ function Field({
         {label}
         <span className="ml-2 font-normal text-copy-muted">({required ? "required" : "optional"})</span>
       </label>
+      {help && <p id={`${id}-help`} className="mb-2 text-sm leading-6 text-copy-secondary">{help}</p>}
       {textarea ? (
         <textarea
           id={id}
@@ -239,7 +242,14 @@ export default function EnquiryForm() {
         </select>
         <p id="program-help" className="mt-2 text-sm leading-6 text-copy-muted">You can leave this as “Not sure yet”.</p>
       </div>
-      <Field id="message" label="Message" maxLength={3000} required={false} textarea />
+      <Field
+        id="message"
+        label="Message"
+        help="Please do not share PAN, Aadhaar, bank details or one-time passwords (OTPs) in this message."
+        maxLength={3000}
+        required={false}
+        textarea
+      />
 
       {formError ? (
         <p id="enquiry-error" tabIndex={-1} role="alert" className="scroll-mt-24 rounded-lg border border-bear-500/40 bg-bear-500/10 p-4 text-sm leading-6 text-bear-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-bear-500">

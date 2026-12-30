@@ -582,7 +582,7 @@ export function ProgramCard({
     >
       <Link
         href={href}
-        aria-label={`Explore ${program.title}`}
+        aria-label={`View the course covering ${program.title}`}
         onMouseEnter={() => (hoverRef.current = 1)}
         onMouseLeave={() => (hoverRef.current = 0)}
         onFocus={() => (hoverRef.current = 1)}
@@ -615,7 +615,7 @@ export function ProgramCard({
         </div>
 
         <span className="mt-6 pr-10 font-mono text-[9px] uppercase tracking-[0.22em] text-cream-500 transition-colors duration-300 group-hover:text-gold-400">
-          Explore program
+          View related course
         </span>
         <ClickableCardArrow />
       </Link>

@@ -89,7 +89,7 @@ export default function Footer() {
 
         {/* Risk disclosure */}
         <div className="mt-14 border-t border-white/[0.06] pt-8">
-          <p className="max-w-4xl text-xs leading-relaxed text-copy-muted">
+          <p id="disclaimer" tabIndex={-1} className="max-w-4xl scroll-mt-24 text-xs leading-relaxed text-copy-muted">
             MECHWEALTH Trading Academy is an educational platform. All content
             — including charts, examples and visualisations on this page — is
             illustrative and provided for learning purposes only. Nothing here
@@ -113,6 +113,12 @@ export default function Footer() {
             <Link className="min-h-11 min-w-11 content-center text-sm text-copy-secondary transition-colors hover:text-gold-300" href="/terms">
               Terms
             </Link>
+            <a className="min-h-11 min-w-11 content-center text-sm text-copy-secondary transition-colors hover:text-gold-300" href="#disclaimer">
+              Disclaimer
+            </a>
+            <a className="min-h-11 min-w-11 content-center text-sm text-copy-secondary transition-colors hover:text-gold-300" href="/sitemap.xml">
+              Sitemap
+            </a>
             <CookiePreferencesButton />
           </nav>
         </div>

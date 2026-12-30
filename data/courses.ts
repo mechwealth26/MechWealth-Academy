@@ -35,7 +35,7 @@ export const COURSE_STAGES: CourseStage[] = [
       "The vocabulary of price",
     ],
     details: "4 weeks · Live sessions + self-paced material",
-    cta: { label: "Request syllabus", href: "/contact" },
+    cta: { label: "Enquire about this course", href: "/contact" },
   },
   {
     num: "02",
@@ -54,7 +54,7 @@ export const COURSE_STAGES: CourseStage[] = [
       "Building a daily chart routine",
     ],
     details: "6 weeks · Live sessions + guided chart practice",
-    cta: { label: "Request syllabus", href: "/contact" },
+    cta: { label: "Enquire about this course", href: "/contact" },
   },
   {
     num: "03",
@@ -73,7 +73,7 @@ export const COURSE_STAGES: CourseStage[] = [
       "Risk frameworks & position sizing",
     ],
     details: "6 weeks · Guided project + reviews",
-    cta: { label: "Request syllabus", href: "/contact" },
+    cta: { label: "Enquire about this course", href: "/contact" },
   },
   {
     num: "04",
@@ -92,6 +92,6 @@ export const COURSE_STAGES: CourseStage[] = [
       "Ongoing mentorship cadence",
     ],
     details: "Ongoing · One-to-one mentorship",
-    cta: { label: "Request details", href: "/contact" },
+    cta: { label: "Enquire about mentorship", href: "/contact" },
   },
 ];

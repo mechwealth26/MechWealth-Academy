@@ -28,6 +28,7 @@ export const SITE_ROUTES: { path: string; priority: number }[] = [
   { path: "/services/physical-share-services", priority: 0.7 },
   { path: "/services/iepf-claims", priority: 0.7 },
   { path: "/resources", priority: 0.7 },
+  { path: "/resources/short-videos", priority: 0.7 },
   ...RESOURCES.map(({ slug }) => ({ path: `/resources/${slug}`, priority: 0.7 })),
   { path: "/about", priority: 0.6 },
   { path: "/contact", priority: 0.7 },

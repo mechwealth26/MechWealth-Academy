@@ -8,6 +8,10 @@ import { SERVICES } from "@/data/services";
 type SubmenuLink = { href: string; label: string; detail?: string };
 
 export const navigationSubmenus: Partial<Record<string, SubmenuLink[]>> = {
+  "/resources": [
+    { href: "/resources", label: "Articles" },
+    { href: "/resources/short-videos", label: "Short Videos" },
+  ],
   "/courses": [
     { href: "/courses", label: "All courses" },
     ...COURSE_STAGES.map(({ slug, title, level }) => ({
